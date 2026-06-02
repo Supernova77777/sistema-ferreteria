@@ -1,0 +1,98 @@
+<div class="page-header">
+    <h1>Inventario</h1>
+    <div class="header-actions">
+        <div class="report-group">
+            <input type="text" [(ngModel)]="searchQuery"
+                placeholder="🔍 Buscar código o nombre..." class="search-input" />
+            <select [(ngModel)]="selectedMarca" class="marca-select">
+                <option value="todas" style="background-color: #1e1e1e;">Todas las Marcas</option>
+                <option *ngFor="let marca of marcasDisponibles" [value]="marca" style="background-color: #1e1e1e;">{{
+                    marca }}</option>
+            </select>
+            <button class="report-btn" (click)="descargarInventario()" *ngIf="isAdmin()"
+                title="Exportar Inventario a Word">
+                📦 Descargar Inventario
+            </button>
+            <button class="report-btn excel" (click)="descargarInventarioExcel()" *ngIf="isAdmin()"
+                title="Exportar Inventario a Excel">
+                📊 Descargar Excel
+            </button>
+        </div>
+        <button class="btn-primary" (click)="openModal()" *ngIf="isAdmin()">
+            + Nuevo Producto
+        </button>
+    </div>
+</div>
+
+<app-add-product-modal *ngIf="showModal" [editProduct]="productToEdit"
+    (closeModal)="onCloseModal()"></app-add-product-modal>
+
+<div class="card">
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Sistema</th>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Marca</th>
+                    <th>Stock</th>
+                    <th>Precio</th>
+                    <th>Fecha Compra</th>
+                    <th *ngIf="isAdmin()">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let product of filteredProducts">
+                    <td>{{ product.id }}</td>
+                    <td>{{ product.codigo || 'N/A' }}</td>
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.marca }}</td>
+                    <td>
+                        <span class="badge" [ngClass]="{'low': product.stock < 10}">
+                            {{ product.stock }}
+                        </span>
+                    </td>
+                    <td>${{ product.price | number:'1.2-2' }}</td>
+                    <td>{{ product.fechaCompra || 'N/A' }}</td>
+                    <td *ngIf="isAdmin()">
+                        <button class="action-btn" (click)="openModal(product)">✏️</button>
+                        <button class="action-btn delete" (click)="confirmDeleteProduct(product)">🗑️</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal de confirmacion de eliminacion de producto -->
+<div class="modal-overlay" *ngIf="showDeleteModal" (click)="cancelDeleteProduct()"
+    style="position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:1000;">
+    <div (click)="$event.stopPropagation()"
+        style="background:#1e1e2e;border-radius:12px;padding:0;width:420px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.1);">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:1.25rem 1.5rem;border-bottom:1px solid rgba(255,255,255,0.1);">
+            <h2 style="margin:0;font-size:1.1rem;color:#fff;">🗑️ Eliminar Producto</h2>
+            <button (click)="cancelDeleteProduct()"
+                style="background:none;border:none;color:#94a3b8;font-size:1.3rem;cursor:pointer;">×</button>
+        </div>
+        <div style="padding:1.5rem;">
+            <p style="margin:0;font-size:1rem;color:#e2e8f0;">
+                Esta seguro que desea eliminar
+                <strong style="color:#ff6b00;">{{ productToDelete?.name }}</strong>?
+            </p>
+            <p style="margin:0.5rem 0 0;font-size:0.85rem;color:#94a3b8;">Esta accion no se puede deshacer.</p>
+            
+            <div *ngIf="deleteErrorMsg" style="margin-top:1rem; padding:0.75rem; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); border-radius:6px; color:#fca5a5; font-size:0.85rem;">
+                ⚠️ {{ deleteErrorMsg }}
+            </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:0.75rem;padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,0.08);">
+            <button (click)="cancelDeleteProduct()" [disabled]="isDeleting"
+                style="background:transparent;border:1px solid rgba(255,255,255,0.2);color:#e2e8f0;padding:0.6rem 1.25rem;border-radius:8px;cursor:pointer;font-size:0.9rem;">Cancelar</button>
+            <button (click)="executeDeleteProduct()" [disabled]="isDeleting"
+                style="background:#ef4444;border:none;color:white;padding:0.6rem 1.25rem;border-radius:8px;cursor:pointer;font-size:0.9rem;font-weight:600;">
+                {{ isDeleting ? 'Eliminando...' : 'Eliminar' }}    
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,48 @@
+# Logs and dumps
+*.log
+*.stackdump
+
+# Node / Angular Frontend
+**/node_modules/
+**/dist/
+**/.angular/
+**/tmp/
+**/out-tsc/
+**/bazel-out/
+**/npm-debug.log
+**/yarn-error.log
+**/testem.log
+**/libpeerconnection.log
+
+# Maven / Java Backend
+**/target/
+**/.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+**/build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+.apt_generated/
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# IDEs and Editors
+.idea/
+.vscode/
+*.iws
+*.iml
+*.ipr
+*.launch
+*.sublime-workspace
+.history/
+.DS_Store
+Thumbs.db
